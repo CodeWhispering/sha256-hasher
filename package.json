@@ -16,7 +16,7 @@
   "bin": {
     "sinete": "bin/sinete.js"
   },
-  "author": "NullVulp",
+  "author": "CodeWhispering",
   "license": "MIT",
   "engines": {
     "node": ">=20"

@@ -2,7 +2,7 @@
 
 # Sinete — conferência de hash
 
-[![Testes](https://github.com/NullVulp/sha256-hasher/actions/workflows/testes.yml/badge.svg)](https://github.com/NullVulp/sha256-hasher/actions/workflows/testes.yml)
+[![Testes](https://github.com/CodeWhispering/sha256-hasher/actions/workflows/testes.yml/badge.svg)](https://github.com/CodeWhispering/sha256-hasher/actions/workflows/testes.yml)
 
 Calcula e confere o hash (SHA-256, SHA-512, SHA-1, MD5…) de arquivos, pastas e textos. Serve para descobrir se o arquivo é **exatamente** o original: se a ISO baixou inteira, se o instalador não foi trocado, se a cópia do backup está igual.
 
