@@ -1,0 +1,12 @@
+{
+  "files": [
+    "manual.txt",
+    "tabela-precos.csv",
+    "img/logo.svg"
+  ],
+  "list": "SHA256SUMS",
+  "published": {
+    "file": "manual.txt",
+    "hash": "189d1b30c9a460e553cf08c21be33cc7374f4ed38c93a2aa95e37c3518713fdd"
+  }
+}

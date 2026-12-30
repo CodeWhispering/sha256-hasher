@@ -1,0 +1,33 @@
+{
+  "name": "sha256-hasher",
+  "version": "1.0.0",
+  "description": "Sinete: calcula e confere hashes (SHA-256, SHA-512, SHA-1, MD5…) de arquivos de qualquer tamanho no navegador, sem enviar nada, e na linha de comando. Lê SHA256SUMS, .sha256, certutil e Get-FileHash; gera listas, SRI e HMAC.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "sinete": "node bin/sinete.js",
+    "exemplos": "node scripts/gerar-exemplos.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "bin": {
+    "sinete": "bin/sinete.js"
+  },
+  "author": "NullVulp",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource/epilogue": "^5.3.1",
+    "@fontsource/inconsolata": "^5.3.1"
+  },
+  "devDependencies": {
+    "jsdom": "^31.1.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

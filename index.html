@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sinete: calcula e confere hashes SHA-256, SHA-512, SHA-1 e MD5 de arquivos de qualquer tamanho. Tudo roda no navegador; nenhum arquivo é enviado." />
+    <meta name="theme-color" content="#a3201c" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Sinete — conferência de hash</title>
+  </head>
+  <body data-state="loading">
+    <header class="top">
+      <a class="brand" href="./">
+        <img class="brand__seal" src="/favicon.svg" alt="" width="40" height="40" />
+        <span class="brand__name">Sinete</span>
+      </a>
+      <p class="top__lead">Confira se um arquivo é <em>exatamente</em> o original. Os arquivos são lidos aqui no navegador e não são enviados.</p>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="O que fazer">
+      <button type="button" role="tab" class="tab" id="tab-arquivos" aria-controls="panel-arquivos" aria-selected="true">Arquivos</button>
+      <button type="button" role="tab" class="tab" id="tab-texto" aria-controls="panel-texto" aria-selected="false">Texto</button>
+      <button type="button" role="tab" class="tab" id="tab-lista" aria-controls="panel-lista" aria-selected="false">Conferir lista</button>
+    </nav>
+
+    <main class="main">
+      <!-- ───── arquivos ───── -->
+      <section class="panel" id="panel-arquivos" role="tabpanel" aria-labelledby="tab-arquivos">
+        <div class="setup">
+          <div class="drop" id="drop-files" tabindex="0">
+            <p class="drop__title">Solte arquivos ou uma pasta aqui</p>
+            <p class="drop__hint">Qualquer tamanho: o arquivo é lido em pedaços de 4 MB, sem ocupar a memória toda.</p>
+            <div class="drop__actions">
+              <label class="btn btn--primary">Escolher arquivos<input type="file" id="pick-files" multiple hidden /></label>
+              <label class="btn">Escolher pasta<input type="file" id="pick-folder" webkitdirectory multiple hidden /></label>
+              <button type="button" class="btn btn--ghost" id="sample-files">Abrir exemplo</button>
+            </div>
+          </div>
+          <div class="side-opts">
+            <fieldset class="algs" id="algs">
+              <legend>Algoritmos</legend>
+            </fieldset>
+            <label class="field">
+              <span class="field__label">Hash esperado <small>(opcional)</small></span>
+              <input type="text" id="expected" class="mono" spellcheck="false" autocomplete="off" placeholder="Cole o hash publicado no site" />
+              <span class="field__hint" id="expected-hint">Hexadecimal, SRI (sha384-…) ou a linha da lista. O algoritmo é deduzido pelo tamanho.</span>
+            </label>
+            <label class="field field--inline">
+              <span class="field__label">Mostrar</span>
+              <select id="digest-style">
+                <option value="hex">hex minúsculo</option>
+                <option value="HEX">HEX MAIÚSCULO</option>
+                <option value="base64">Base64</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict" hidden></div>
+
+        <div class="results-head" id="files-head" hidden>
+          <h2 class="results-title" id="files-title"></h2>
+          <div class="results-actions">
+            <button type="button" class="btn btn--small" id="cancel" hidden>Cancelar</button>
+            <button type="button" class="btn btn--small" id="copy-list">Copiar lista</button>
+            <button type="button" class="btn btn--small" id="download-list">Baixar SHA256SUMS</button>
+            <button type="button" class="btn btn--small btn--ghost" id="clear-files">Limpar</button>
+          </div>
+        </div>
+        <ol class="files" id="files"></ol>
+      </section>
+
+      <!-- ───── texto ───── -->
+      <section class="panel" id="panel-texto" role="tabpanel" aria-labelledby="tab-texto" hidden>
+        <div class="text-grid">
+          <div class="text-input">
+            <label class="field">
+              <span class="field__label">Texto</span>
+              <textarea id="text" class="mono editor" spellcheck="false" rows="7" placeholder="Digite ou cole o texto. O hash é calculado sobre os bytes em UTF-8."></textarea>
+            </label>
+            <p class="text-info" id="text-info"></p>
+            <div class="text-opts">
+              <label class="field field--inline"><span class="field__label">Quebras de linha</span>
+                <select id="opt-eol"><option value="lf">LF — Linux e macOS</option><option value="crlf">CRLF — Windows</option></select>
+              </label>
+              <label class="field field--inline"><span class="field__label">Quebra no final</span>
+                <select id="opt-final"><option value="manter">manter como está</option><option value="adicionar">adicionar (como o echo)</option><option value="remover">remover</option></select>
+              </label>
+              <label class="check"><input type="checkbox" id="opt-trim" /> Tirar espaços do começo e do fim</label>
+            </div>
+            <label class="field">
+              <span class="field__label">Chave HMAC <small>(opcional)</small></span>
+              <input type="password" id="hmac-key" class="mono" autocomplete="off" spellcheck="false" placeholder="Com chave, o resultado é o HMAC (assinatura de webhooks, por exemplo)" />
+            </label>
+            <label class="field">
+              <span class="field__label">Hash esperado <small>(opcional)</small></span>
+              <input type="text" id="text-expected" class="mono" spellcheck="false" autocomplete="off" placeholder="Cole para comparar" />
+            </label>
+          </div>
+          <div class="text-out">
+            <div class="verdict" id="text-verdict" hidden></div>
+            <h2 class="results-title" id="text-title">Hashes do texto</h2>
+            <dl class="digests" id="text-digests"></dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───── lista ───── -->
+      <section class="panel" id="panel-lista" role="tabpanel" aria-labelledby="tab-lista" hidden>
+        <div class="list-steps">
+          <div class="step">
+            <h2 class="step__title"><span class="step__n">1</span> A lista de hashes</h2>
+            <p class="step__hint">SHA256SUMS, .sha256, .md5, a saída do <code>certutil -hashfile</code> ou do <code>Get-FileHash</code>.</p>
+            <div class="row">
+              <label class="btn">Abrir lista<input type="file" id="pick-list" hidden /></label>
+              <span class="list-name" id="list-name">nenhuma lista</span>
+            </div>
+            <textarea id="list-text" class="mono editor" rows="5" spellcheck="false" placeholder="…ou cole o conteúdo da lista aqui"></textarea>
+            <p class="list-info" id="list-info"></p>
+          </div>
+          <div class="step">
+            <h2 class="step__title"><span class="step__n">2</span> Os arquivos</h2>
+            <p class="step__hint">Escolha a pasta onde estão. Se a lista estiver dentro dela, ela é encontrada sozinha.</p>
+            <div class="row">
+              <label class="btn btn--primary">Escolher pasta<input type="file" id="pick-list-folder" webkitdirectory multiple hidden /></label>
+              <label class="btn">Escolher arquivos<input type="file" id="pick-list-files" multiple hidden /></label>
+              <button type="button" class="btn btn--ghost" id="sample-list">Abrir exemplo</button>
+            </div>
+            <div class="drop drop--small" id="drop-list" tabindex="0"><p class="drop__hint">ou solte a pasta aqui</p></div>
+          </div>
+        </div>
+        <div class="verdict" id="list-verdict" hidden></div>
+        <div class="table-wrap" id="list-wrap" hidden>
+          <table class="checks" id="list-table">
+            <thead><tr><th>Arquivo</th><th>Algoritmo</th><th>Resultado</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="list-extra" id="list-extra" hidden></p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>MD5 e SHA-1 servem para achar arquivo corrompido, mas têm colisões conhecidas: contra adulteração proposital, use SHA-256 ou superior <strong>e</strong> pegue o hash de uma fonte diferente do arquivo (o site oficial em HTTPS, não o espelho de onde baixou).</p>
+    </footer>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

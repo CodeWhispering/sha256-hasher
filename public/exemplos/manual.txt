@@ -1,0 +1,11 @@
+Papelaria Exemplo — Manual do caixa
+====================================
+
+1. Abertura
+   Confira o troco inicial (R$ 200,00) e registre no caderno.
+
+2. Vendas
+   Leia o código de barras; para itens sem código, use a tabela de preços.
+
+3. Fechamento
+   Imprima o relatório do dia e confira o dinheiro, o cartão e o Pix separadamente.
